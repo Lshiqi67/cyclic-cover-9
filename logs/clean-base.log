@@ -1,0 +1,236 @@
+[0.2s] lean --version
+Lean (version 4.35.0, x86_64-w64-windows-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+[0.3s] lean -j 3 -o Ring.olean ./Ring.lean
+[3.7s] lean -j 3 -o Separation.olean ./Separation.lean
+[6.4s] lean -j 3 -o Upper.olean ./Upper.lean
+'Nine.upper' depends on axioms: [propext, Quot.sound]
+[9.9s] lean -j 3 -o Projection.olean ./Projection.lean
+'Projection.covers_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.slack_layer' depends on axioms: [propext, Quot.sound]
+'Projection.all_good' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.minimum_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.first_layer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.span_eq' depends on axioms: [propext, Quot.sound]
+'Projection.cell_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.build_layer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.build_choice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.corner_slack' depends on axioms: [propext, Quot.sound]
+'Projection.lift_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.build_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.initial_check' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.guarded_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.interval_last' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.pass_of_feasible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.caps_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.caps_initial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.update' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.budget_pass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.follows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.count_balanced' depends on axioms: [propext, Quot.sound]
+'Projection.circular_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.normalized_good' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.support_tests' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.projection_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.circular_projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+[15.9s] lean -j 3 -o Table.olean ./Table.lean
+'Nine.table_ok' depends on axioms: [propext]
+[149.5s] lean -j 3 -o Conclusion.olean ./Conclusion.lean
+def Nine.Classification : Prop :=
+Complete table
+def Nine.Complete : List Row → Prop :=
+fun table => ∀ (l : List Nat), Admissible l → ∃ r, r ∈ table ∧ l.Perm (edges r)
+def Nine.Admissible : List Nat → Prop :=
+fun l =>
+  l.length = 70 ∧
+    (∀ (e : Nat), e ∈ l → e < 512) ∧
+      (List.map src l).Perm (List.map dst l) ∧ ∀ (t : Nat), t < 512 → ∃ e, e ∈ l ∧ ham 9 t e ≤ 1
+def Nine.Covers : Nat → (Nat → Bool) → Prop :=
+fun n s => 0 < n ∧ ∀ (t : Nat), t < 512 → ∃ i, i < n ∧ ham 9 t (word n s i) ≤ 1
+Nine.counterexample_forces_omission {n : Nat} {s : Nat → Bool} (hc : Covers n s) (hn : n ≤ 70) :
+  Admissible (padded n s) ∧ ∀ (r : Row), r ∈ table → ¬(padded n s).Perm (edges r)
+Nine.optimal_if_complete (h : Classification) : Covers 71 rosin ∧ ∀ (n : Nat) (s : Nat → Bool), Covers n s → 71 ≤ n
+'Nine.upper' depends on axioms: [propext, Quot.sound]
+'Nine.pad' depends on axioms: [propext, Quot.sound]
+'Nine.padded_not_separated' depends on axioms: [propext, Quot.sound]
+'Nine.table_size' does not depend on any axioms
+'Nine.table_ok' depends on axioms: [propext]
+'Nine.counterexample_forces_omission' depends on axioms: [propext, Quot.sound]
+'Nine.optimal_if_complete' depends on axioms: [propext, Quot.sound]
+[152.8s] lean -j 3 -o Bridge.olean ./Bridge.lean
+def Nine.Trace : Table → Prop :=
+fun f =>
+  f [] = 70 ∧
+    Balanced f ∧
+      24 ≤ f [false] ∧
+        24 ≤ f [true] ∧ (∀ (k : Nat), k ≤ 9 → Good f k) ∧ ∀ (m : Nat), m + 2 ≤ 9 → Feasible m f (choice f f)
+def Nine.AllTracesListed : Prop :=
+∀ (f : Table), Trace f → ∃ r, r ∈ table ∧ ∀ (x : Nat), x < 512 → f (bitlist 9 x) = ↑(List.count x (edges r))
+Nine.optimal_if_traces_listed (run : AllTracesListed) :
+  Covers 71 rosin ∧ ∀ (n : Nat) (s : Nat → Bool), Covers n s → 71 ≤ n
+'Nine.missing_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Nine.lower52' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Nine.trace_of_admissible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Nine.classification_of_traces' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Nine.optimal_if_traces_listed' depends on axioms: [propext, Classical.choice, Quot.sound]
+[156.5s] lean -j 3 -o Narrow.olean ./Narrow.lean
+'Narrow.all_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Narrow.byte_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+[160.0s] lean -j 3 -o First.olean ./First.lean
+'First.count_one' does not depend on any axioms
+'First.count_two' does not depend on any axioms
+'First.distinct_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'First.distinct_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'First.one_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'First.two_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'First.one_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'First.two_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+[165.6s] lean -j 3 -o Audit.olean ./Audit.lean
+def Nine.checkEnumeration : Bool :=
+First.pairs.all fun p => walk listed 7 1 (root2 p)
+Nine.optimal_if_enumerated (run : checkEnumeration = true) :
+  Covers 71 rosin ∧ ∀ (n : Nat) (s : Nat → Bool), Covers n s → 71 ≤ n
+'Nine.visited' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Nine.walk_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Nine.optimal_if_enumerated' depends on axioms: [propext, Classical.choice, Quot.sound]
+[169.6s] lean -j 3 -o Third.olean ./Third.lean
+'Third.count_three' does not depend on any axioms
+'Third.distinct_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Third.reconstruct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Third.three_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Third.three_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+[182.3s] lean -j 3 -o Final.olean ./Final.lean
+def Nine.checkSixLifts : Bool :=
+Third.triples.all fun p => walk listed 6 2 (start3 p)
+Third.count_three : Third.triples.length = 4146
+Nine.upper : Covers 71 rosin
+Nine.lower52 {n : Nat} {s : Nat → Bool} (hc : Covers n s) : 52 ≤ n
+Nine.counterexample_forces_omission {n : Nat} {s : Nat → Bool} (hc : Covers n s) (hn : n ≤ 70) :
+  Admissible (padded n s) ∧ ∀ (r : Row), r ∈ table → ¬(padded n s).Perm (edges r)
+Nine.optimal_if_six_lifts (run : checkSixLifts = true) :
+  Covers 71 rosin ∧ ∀ (n : Nat) (s : Nat → Bool), Covers n s → 71 ≤ n
+'Nine.start_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Nine.classification_if_six_lifts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Nine.optimal_if_six_lifts' depends on axioms: [propext, Classical.choice, Quot.sound]
+[185.8s] lean -j 3 -o Sprint.olean -c Sprint.c ./Sprint.lean
+[189.1s] lean -j 3 -o Masks.olean -c Masks.c ./Masks.lean
+[192.8s] lean -j 3 -o Perms.olean -c Perms.c ./Perms.lean
+[196.4s] lean -j 3 -o Runners.olean -c Runners.c ./Runners.lean
+[201.0s] lean -j 3 -o Fourth.olean ./Fourth.lean
+'Fourth.start_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fourth.optimal_if_five_lifts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fourth.seed_length' depends on axioms: [propext, Quot.sound]
+[204.8s] lean -j 3 -o Input.olean ./Input.lean
+[208.4s] lean -j 3 -o EndgameCore.olean ./EndgameCore.lean
+'Speed.EndTree.eighth_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Speed.EndTree.contains_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+[212.2s] lean -j 3 -o Endgame.olean ./Endgame.lean
+Speed.finish7 {f : Table} {c : Array Int} (tr : Trace f) (he : ∀ (i : Nat), i < 128 → c[i]?.getD 0 = f (bitlist 7 i))
+  (h : listed7 c = true) : ∃ r, r ∈ table ∧ ∀ (x : Nat), x < 512 → f (bitlist 9 x) = ↑(List.count x (edges r))
+'Speed.finish7' depends on axioms: [propext, Classical.choice, Quot.sound, checkedSevens._native.native_decide.ax_1_1]
+[330.3s] lean -j 3 -o LiftInit.olean ./LiftInit.lean
+'_private.LiftInit.0.Speed.indices_check' depends on axioms: [propext]
+'_private.LiftInit.0.Speed.position_check' does not depend on any axioms
+'Speed.sumAdj_rep' depends on axioms: [propext, Quot.sound]
+'Speed.init_arrays' depends on axioms: [propext, Classical.choice, Quot.sound]
+[335.7s] lean -j 3 -o ExpandFast.olean ./ExpandFast.lean
+'Speed.expanded' depends on axioms: [propext, Classical.choice, Quot.sound]
+[340.2s] lean -j 3 -o Charge.olean ./Charge.lean
+'Speed.charged' depends on axioms: [propext, Quot.sound]
+'Speed.fits_cap' depends on axioms: [propext, Quot.sound]
+'Speed.charge_size' depends on axioms: [propext]
+[345.6s] lean -j 3 -o Residual.olean ./Residual.lean
+'Speed.consume' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Speed.start_budget' depends on axioms: [propext, Quot.sound]
+[349.8s] lean -j 3 -o DiveProof.olean ./DiveProof.lean
+'Speed.descend' depends on axioms: [propext, Quot.sound]
+'Speed.dive_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Speed.run_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+[354.5s] lean -j 3 -o Support.olean ./Support.lean
+'Speed.support6_pass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Speed.support7_pass' depends on axioms: [propext, Classical.choice, Quot.sound]
+[407.1s] lean -j 3 -o SpeedSym.olean ./SpeedSym.lean
+'Speed.permutations_eq' does not depend on any axioms
+'Speed.lexLE_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Speed.canonical_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Speed.trace_transformed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Speed.pullback' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Speed.all_separated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Speed.optimal_if_canonical' depends on axioms: [propext, Classical.choice, Quot.sound]
+[410.4s] lean -j 3 -o ParallelEnd.olean ./ParallelEnd.lean
+'Speed.parallelAll_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Speed.root_pass' depends on axioms: [propext, Classical.choice, Quot.sound]
+[413.4s] lean -j 3 -o Assembly.olean ./Assembly.lean
+'Speed.canonical_listed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ checkedSevens._native.native_decide.ax_1_1]
+'Speed.sufficient' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ checkedSevens._native.native_decide.ax_1_1]
+[416.3s] leanc -O3 -shared -o Runners.dll Sprint.c Masks.c Perms.c Runners.c
+[424.4s] lean -j 3 --plugin=./Runners.dll Negative.lean
+Control.reject_omission : listed7 omitted = true ∧ complete = true ∧ dropped = false ∧ slices = true
+'Control.reject_omission' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ reject_omission._native.native_decide.ax_1_1]
+[441.6s] leanchecker -v Ring
+replaying Ring
+[449.5s] leanchecker -v Separation
+replaying Separation
+[456.3s] leanchecker -v Upper
+replaying Upper
+[464.6s] leanchecker -v Projection
+replaying Projection
+[473.1s] leanchecker -v Table
+replaying Table
+[604.8s] leanchecker -v Conclusion
+replaying Conclusion
+[612.0s] leanchecker -v Bridge
+replaying Bridge
+[619.8s] leanchecker -v Narrow
+replaying Narrow
+[627.1s] leanchecker -v First
+replaying First
+[635.2s] leanchecker -v Audit
+replaying Audit
+[643.4s] leanchecker -v Third
+replaying Third
+[659.4s] leanchecker -v Final
+replaying Final
+[667.1s] leanchecker -v Sprint
+replaying Sprint
+[674.6s] leanchecker -v Masks
+replaying Masks
+[682.1s] leanchecker -v Perms
+replaying Perms
+[689.3s] leanchecker -v Runners
+replaying Runners
+[696.3s] leanchecker -v Fourth
+replaying Fourth
+[703.6s] leanchecker -v Input
+replaying Input
+[710.9s] leanchecker -v EndgameCore
+replaying EndgameCore
+[718.2s] leanchecker -v Endgame
+replaying Endgame
+[725.6s] leanchecker -v LiftInit
+replaying LiftInit
+[734.3s] leanchecker -v ExpandFast
+replaying ExpandFast
+[741.6s] leanchecker -v Charge
+replaying Charge
+[750.6s] leanchecker -v Residual
+replaying Residual
+[758.3s] leanchecker -v DiveProof
+replaying DiveProof
+[765.7s] leanchecker -v Support
+replaying Support
+[818.5s] leanchecker -v SpeedSym
+replaying SpeedSym
+[826.5s] leanchecker -v ParallelEnd
+replaying ParallelEnd
+[833.8s] leanchecker -v Assembly
+replaying Assembly
+BASE ONLY: no lower bound 71 here. Time 841.1 s

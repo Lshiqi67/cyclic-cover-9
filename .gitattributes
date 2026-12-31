@@ -1,0 +1,21 @@
+* text=auto eol=lf
+*.pdf binary
+
+# The proof snapshot has mixed line endings. Keep its original bytes.
+/src/**         -text !eol -filter -ident
+/generator/**   -text !eol -filter -ident
+/logs/**        -text !eol -filter -ident
+/verify.py      -text !eol -filter -ident
+/lean-toolchain -text !eol -filter -ident
+/PROOF.sha256   text eol=lf
+
+# Review the preserved CRLF and terminal blank lines as part of the snapshot.
+/src/** whitespace=cr-at-eol
+/src/Fourth.lean whitespace=cr-at-eol,-blank-at-eof
+/src/LiftInit.lean whitespace=cr-at-eol,-blank-at-eof
+/src/Masks.lean whitespace=cr-at-eol,-blank-at-eof
+/src/SpeedSym.lean whitespace=cr-at-eol,-blank-at-eof
+/generator/support7.txt whitespace=cr-at-eol linguist-generated=true
+/logs/** whitespace=cr-at-eol linguist-generated=true
+/src/hints8.txt linguist-generated=true
+/src/Table.lean linguist-generated=true

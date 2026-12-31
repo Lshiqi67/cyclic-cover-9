@@ -1,0 +1,4 @@
+Speed.kernel_implication (exhaustive : middle listed7 inputs4 = true) (leaves : sevens.all run8 = true) :
+  Nine.Covers 71 Nine.rosin ∧ ∀ (n : Nat) (s : Nat → Bool), Nine.Covers n s → 71 ≤ n
+'Speed.kernel_implication' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Boundary

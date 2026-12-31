@@ -1,0 +1,613 @@
+% AMS-LaTeX manuscript. Run pdfLaTeX, BibTeX, then pdfLaTeX twice.
+% Copyright 2026 Shiqi Liu. Original text licensed under CC BY 4.0.
+\documentclass{amsart}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdfauthor={Shiqi Liu},
+  pdftitle={The minimum length of a binary cyclic (9,1)-covering sequence},
+  pdfsubject={A computer-assisted proof of optimality in Lean 4},
+  pdfkeywords={covering sequences, de Bruijn graphs, Hamming distance, Lean 4}}
+\ifdefined\pdfinfoomitdate
+  \pdfinfoomitdate=1
+  \pdftrailerid{}
+  \pdfsuppressptexinfo=15
+  \input{glyphtounicode}
+  \pdfgentounicode=1
+\fi
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\numberwithin{equation}{section}
+
+\newcommand{\B}{\{0,1\}}
+\newcommand{\W}[1]{\mathcal W_{#1}}
+\newcommand{\NN}{\mathbb Z_{\ge 0}}
+\DeclareMathOperator{\src}{src}
+\DeclareMathOperator{\dst}{dst}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+
+\begin{document}
+
+\title[Binary cyclic covering sequences]{The minimum length of a binary
+  cyclic \((9,1)\)-covering sequence}
+\author{Shiqi Liu}
+\address{Dalian University of Technology, China}
+\subjclass[2020]{Primary 05B40, 94B65; Secondary 68V20}
+\keywords{Covering sequence, covering code, de Bruijn graph,
+  computer-assisted proof, formal verification}
+\date{December 31, 2026}
+
+\begin{abstract}
+We prove that the minimum length of a binary cyclic sequence whose
+nine-bit windows cover the binary nine-cube at Hamming radius one is
+\(71\), establishing the optimality of a construction of Rosin. A shorter
+sequence would yield a balanced covering multiset of \(70\) edges in the
+binary de Bruijn graph of order eight. We enumerate the possible
+multisets by lifting short-word counts together with their projected
+excess coverage. Every resulting multiset admits a cut separating two
+nonconstant edges, which precludes a single cyclic traversal even after
+padding. The proof is formalized in Lean~4. Two native Boolean evaluations
+suffice for the lower bound.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+Write \(\W{k}=\B^k\), and let \(d\) be Hamming distance. A ring of length \(N>0\)
+is a map \(b\colon\mathbb Z/N\mathbb Z\to\B\). Its window at position \(i\) is
+\(w_i=b_i b_{i+1}\cdots b_{i+8}\), with all subscripts read modulo \(N\).
+The ring covers if every \(t\in\W9\) satisfies \(d(t,w_i)\le1\) for some \(i\).
+We allow repeated windows and impose no restriction on the least period.
+Denote the minimum such \(N\) by \(L(9,1)\).
+
+\begin{theorem}\label{thm:main}
+The minimum length is \(L(9,1)=71\).
+\end{theorem}
+
+Chung and Cooper~\cite[\S5]{CC} studied this parameter as \(M(9,1,2)\).
+They remarked that the known exact values above the diagonal of their table
+were even. Theorem~\ref{thm:main} gives an odd value in that region.
+The ordinary binary covering number is \(K(9,1)=62\)~\cite{OB}. This gives a
+lower bound on \(L(9,1)\) by forgetting the order of the windows.
+Chee, Etzion, Ta and Vu~\cite[Table~1]{CETV} list the interval \(62\)--\(93\).
+Rosin~\cite[Fig.~5]{Rosin} gave the following length-\(71\) ring, including
+its initial zero.
+\begin{center}
+\small\ttfamily 01011101010011100001000000110110011001101101000101011000111101111110010
+\end{center}
+The numbers of targets covered by exactly \(1,2,3,4\) windows are respectively
+\(391,51,63,7\). These sum to \(512\), and their weighted sum is \(710\).
+The Lean proof of the upper bound checks a proposed starting position for
+each target.
+
+The obstruction to a shorter ring is connectivity. If several disjoint
+walks are allowed, there are \(952\) balanced covering multisets of size
+\(70\). We rule out a single walk without using this exact count.
+Section~\ref{sec:counts} gives the additional checks needed for the count.
+
+\section{Balance, padding and a separating cut}\label{sec:cuts}
+The binary de Bruijn graph used here has vertex set \(\W8\) and edge set \(\W9\).
+An edge \(e=e_1\cdots e_9\) goes from \(\src(e)=e_1\cdots e_8\) to
+\(\dst(e)=e_2\cdots e_9\). For \(c\colon\W9\to\NN\), write \(|c|=\sum_e c(e)\).
+Call \(c\) a \emph{balanced cover} if
+\begin{align}
+  \sum_{a\in\B}c(au)&=\sum_{a\in\B}c(ua) &&(u\in\W8),\label{eq:balance}\\
+  \sum_{e:\ d(e,t)\le1}c(e)&\ge1 &&(t\in\W9).\label{eq:cover}
+\end{align}
+The two conditions retain multiplicity and allow disconnected support.
+The windows of any covering ring form such a multiset, since consecutive
+windows share an eight-bit vertex and the walk closes.
+
+Raval~\cite{Raval} used the edge formulation to exclude length-\(70\) covers
+sharing at least \(61\) distinct edges with a specified set of \(64\) edges.
+Our enumeration imposes no overlap condition. It addresses all shorter
+lengths in the same calculation by adding loops to the edge multiset.
+This distinction matters because existence at consecutive ring lengths can
+fail to be monotone~\cite[\S5]{CC}.
+
+\begin{definition}
+A \emph{separating cut} for \(c\) is a map \(\chi\colon\W8\to\B\)
+such that \(\chi(\src(e))=\chi(\dst(e))\) whenever \(c(e)>0\), and each
+colour occurs on an edge \(e\notin\{0^9,1^9\}\) of positive multiplicity.
+\end{definition}
+
+\begin{lemma}[Padding]\label{lem:pad}
+A covering ring of length \(N\le70\) gives a balanced cover of mass \(70\)
+that admits no separating cut.
+\end{lemma}
+\begin{proof}
+Add \(70-N\) copies of \(0^9\) to the window multiset. This preserves
+\eqref{eq:balance} and \eqref{eq:cover}. Under any colouring constant on
+the two endpoints of each edge, successive edges of the original ring
+all have the same colour. Every nonconstant edge belonged to that ring.
+Thus a second colour cannot occur on a nonconstant edge.
+\end{proof}
+
+\begin{example}\label{ex:two}
+Consider the two rings \(A\) and \(B\) written below, of lengths \(66\) and \(4\).
+\begin{center}
+\small
+\begin{tabular}{@{}l@{\quad}l@{}}
+\(A\) & \texttt{101101000101011000111101111101111110010010111010100111000010000001}\\
+\(B\) & \texttt{1001}
+\end{tabular}
+\end{center}
+Their respective sets of covered targets have sizes \(484\) and \(40\), with
+\(12\) targets in common. Their union therefore covers all \(512\) targets.
+Their eight-bit vertex sets are disjoint. In decimal notation the short
+walk is
+\[
+ 153 \xrightarrow{307} 51 \xrightarrow{102} 102
+     \xrightarrow{204} 204 \xrightarrow{409} 153 .
+\]
+The union is row \(829\) of the accompanying table, counting from one.
+Concatenating the displayed strings into a single ring changes the windows
+at the joins and covers only \(494\) targets. The cut certifies the stronger
+fact that no ordering of the original multiset can realize a single ring.
+\end{example}
+
+\section{Projection and lifting}
+Fix a balanced cover \(c_9\) of mass \(70\). For \(0\le k<9\), let \(c_k(u)\)
+count the edges with prefix \(u\in\W{k}\), including multiplicities. In particular
+\(c_0(\varnothing)=70\). For tables on words of a fixed positive length, define
+the two summation operators
+\[
+ (Pf)(u)=f(u0)+f(u1),\qquad (Qf)(u)=f(0u)+f(1u).
+\]
+Balance says \(Pc_9=Qc_9\). Summing over first and last bits commutes
+whenever both operations are defined. Thus \(c_k=P^{9-k}c_9\) also satisfies
+\(Pc_k=Qc_k\) for \(k\ge1\). In particular,
+\begin{equation}\label{eq:marg}
+ c_{k+1}(0u)+c_{k+1}(1u)=c_k(u)=c_{k+1}(u0)+c_{k+1}(u1).
+\end{equation}
+The same \(c_k\) counts occurrences in any fixed block of \(k\) consecutive
+positions. Indeed, summing away any number of leading or trailing positions
+gives the same table at each step.
+
+\subsection{Marginals of the slack}
+Write \(v\sim u\) when \(d(u,v)=1\). The \emph{slack} of a \(k\)-bit word is
+\begin{equation}\label{eq:slack}
+ s_k(u)=(10-k)c_k(u)+\sum_{v\sim u}c_k(v)-2^{9-k}.
+\end{equation}
+At \(k=9\) this is the number of centres covering \(u\), counted with
+multiplicity, less one. Equation~\eqref{eq:cover} is equivalent to \(s_9\ge0\).
+
+\begin{lemma}\label{lem:slack}
+For \(0\le k<9\) one has \(Ps_{k+1}=Qs_{k+1}=s_k\).
+All entries of every \(s_k\) are nonnegative and their sum is \(188\).
+\end{lemma}
+\begin{proof}
+Sum the slack over \(u0\) and \(u1\). The two contributions from flipping
+the final bit add \(c_k(u)\) to the diagonal term \((9-k)c_k(u)\).
+Flipping one of the other \(k\) bits gives \(\sum_{v\sim u}c_k(v)\) after
+summation. The two constant terms sum to \(-2^{9-k}\). Summing over the
+initial bit gives the identical calculation by~\eqref{eq:marg}.
+These identities propagate nonnegativity from \(s_9\) down to \(s_0\).
+The common total is \(s_0(\varnothing)=10\cdot70-512=188\).
+\end{proof}
+
+Equivalently, consider the \(2^{9-k}\) targets with prefix \(u\).
+A centre with that prefix reaches \(1+(9-k)\) of them. A centre with a
+neighbouring prefix reaches exactly one, and any other centre reaches none.
+The slack measures the surplus over the number of targets in this class.
+Refining a distribution of centres over subcubes also plays a role in the
+ordinary covering problem~\cite{OB}. Here the two equal margins restrict the
+refinement at both ends of the word.
+
+\subsection{The first two levels}
+Set \(a=c_1(0)\) and \(x=c_2(00)\). The two one-bit slacks are \(8a-186\)
+and \(374-8a\), so \(24\le a\le46\). In lexicographic order the counts at
+level two are \((x,a-x,a-x,70-2a+x)\), with three distinct slack formulas
+\[
+ 6x+2a-128,\qquad 6a-6x-58,\qquad 432-14a+6x.
+\]
+Enumerating the integer pairs with nonnegative counts and slacks gives
+\(192\) possibilities. To continue, we use a local description of each
+refinement that treats counts and slacks together.
+
+\subsection{One lifting step}\label{sec:lift}
+Let \(2\le k\le9\), and suppose \(c=c_{k-1}\) and \(s=s_{k-1}\) are
+nonnegative with consistent margins. For each interior word \(i\in\W{k-2}\),
+the four counts on \(0i0,0i1,1i0,1i1\) have row sums \(c(0i),c(1i)\)
+and column sums \(c(i0),c(i1)\). With \(x_i=c_k(0i0)\), the matrix is
+\begin{equation}\label{eq:cells}
+ \begin{pmatrix}
+ x_i & c(0i)-x_i\\
+ c(i0)-x_i & c(i1)-c(0i)+x_i
+ \end{pmatrix}.
+\end{equation}
+For a parent table \(f\), define the two bounds
+\[
+ L_f(i)=\max\{0,f(0i)-f(i1)\},\qquad
+ H_f(i)=\min\{f(0i),f(i0)\}.
+\]
+All entries of~\eqref{eq:cells} are nonnegative precisely when \(L_c\le x\le H_c\).
+The slack table has the same form with parent \(s\) and corner \(s_k(0i0)\).
+Its corner is already determined by \(x\).
+
+\begin{proposition}[Lifting criterion]\label{prop:lift}
+Put \(D_i=c(0i)+c(i0)-2^{9-k}\). For \(i\in\W{k-2}\), define
+\[
+ (A_kx)_i=(8-k)x_i+\sum_{j\sim i}x_j .
+\]
+The nonnegative integer children with the prescribed margins and nonnegative
+slack correspond bijectively to the integer solutions of
+\begin{equation}\label{eq:lift}
+ L_c\le x\le H_c,\qquad L_s\le D+A_kx\le H_s.
+\end{equation}
+\end{proposition}
+\begin{proof}
+In~\eqref{eq:slack} for \(0i0\), changing an outside bit contributes
+\(c(0i)-x_i\) or \(c(i0)-x_i\). An interior change contributes \(x_j\)
+for one \(j\sim i\). This gives \(s_k(0i0)=D_i+(A_kx)_i\).
+The summation identities in the proof of Lemma~\ref{lem:slack} hold for
+every child with the specified margins, even before checking signs.
+The four slack entries are therefore nonnegative exactly when the second
+pair of bounds holds. Matrix~\eqref{eq:cells} recovers every entry, proving
+both existence and uniqueness for each solution.
+\end{proof}
+
+For the computation write \(v=x-L_c\), \(R=H_c-L_c\),
+\(\ell=L_s-D-A_kL_c\), and \(U=H_s-D-A_kL_c\). The system becomes
+\begin{equation}\label{eq:box}
+ 0\le v\le R,\qquad \ell\le A_kv\le U.
+\end{equation}
+There are \(2^{k-2}\) variables, and each constraint row involves at most
+\(k-1\) of them. Table~\ref{tab:dimensions} shows how the diagonal changes with \(k\).
+
+\begin{table}[htbp]
+\caption{Dimension and diagonal coefficient of the lifting system.}\label{tab:dimensions}
+\centering
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Child length \(k\) & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9\\
+\midrule
+Variables & 1 & 2 & 4 & 8 & 16 & 32 & 64 & 128\\
+Diagonal & 6 & 5 & 4 & 3 & 2 & 1 & 0 & \(-1\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The small cases admit direct enumeration. The next three levels use
+nonnegative coefficients to bound individual choices. The last two use
+a certificate checker that also handles signed coefficients.
+
+\section{Enumeration of the projected counts}\label{sec:middle}
+\subsection{Constructing the starting profiles}
+At \(k=3\) the two corners are \(X=c_3(000)\) and \(Y=c_3(010)\).
+For each of the \(192\) pairs \((a,x)\), fix an allowed \(X\) and intersect
+the count interval for \(Y\) with the two slack constraints from
+\eqref{eq:lift}. This gives \(4{,}146\) quadruples \((a,x,X,Y)\).
+
+At \(k=4\) index the corners by \(00,01,10,11\) and call them \(p,q,r,s'\),
+respectively. Opposite corners in the square have the same neighbours.
+Fix \(u=q+r\) and \(t=p+s'\). The four entries of \(A_4x\) are then
+\[
+ 4p+u,\quad 4q+t,\quad 4r+t,\quad 4s'+u .
+\]
+For a corner \(z\) and prescribed neighbour sum \(w\), let \(I_z(w)\) be
+its count interval intersected with the integer interval satisfying its
+slack bounds. For fixed \(u,t\) it suffices to choose
+\[
+ p\in I_p(u)\cap(t-I_{s'}(u)),\qquad
+ q\in I_q(t)\cap(u-I_r(t)).
+\]
+Recover \(r,s'\) by subtraction. The implementation enumerates \(u\) from
+the sum of the two count intervals and bounds \(t\) by \(I_p(u)+I_{s'}(u)\).
+It further intersects that range with the bounds on \(4u+2t\) obtained
+by adding the rows for \(q,r\). Every feasible assignment occurs for its
+own pair of sums. This yields \(286{,}560\) four-bit profiles. The proof
+uses completeness of the construction, independently of this total.
+
+\subsection{Bounds for levels five through seven}
+For \(k=5,6,7\), write \(A=A_k\). Since \(A\) is entrywise nonnegative,
+\eqref{eq:box} is equivalent, within the box, to
+\[
+ Av\le U,\qquad A(R-v)\le T,\qquad T=AR-\ell .
+\]
+For a set \(F\) of assigned coordinates, let \(U'\) and \(T'\) be the
+right-hand sides after subtracting their respective contributions from
+\(F\). Each unassigned coordinate \(j\) in any feasible continuation obeys
+\begin{equation}\label{eq:cap}
+ \max\!\left(0,R_j-\min_{i:A_{ij}>0}\left\lfloor\frac{T'_i}{A_{ij}}\right\rfloor\right)
+ \le v_j\le
+ \min\!\left(R_j,\min_{i:A_{ij}>0}\left\lfloor\frac{U'_i}{A_{ij}}\right\rfloor\right).
+\end{equation}
+Indeed, every other unassigned contribution is nonnegative on both sides.
+The search visits the coordinates in descending index order. For each
+integer \(z\) in~\eqref{eq:cap}, it subtracts \(A_{ij}z\) from \(U'_i\)
+and \(A_{ij}(R_j-z)\) from \(T'_i\), then continues with \(v_j=z\).
+A negative initial allowance or an empty interval rules out the branch.
+A zero-width coordinate contributes zero to both updates.
+
+Induction on the number of free coordinates now shows that any feasible
+solution survives along the path given by its own entries. This is the
+content needed from the optimized search. Allowing extra candidates would
+only impose further checks on subsequent stages.
+
+\subsection{Symmetry and the support of a potential centre}
+Complementation and reversal generate a group \(G\) of order four on binary
+words. Both preserve Hamming distance. Complementation acts on both endpoints
+of an edge, and reversal reverses the endpoints and interchanges them.
+Consequently both preserve balance. They also preserve the property of
+admitting a separating cut, by transporting the vertex colouring. In
+particular, the two constant loops form an invariant set.
+
+For each balanced cover choose a transform whose five-bit count vector
+is lexicographically least among its four images. The comparison uses a
+fixed order on words and allows equality, so ties retain a representative.
+We call a cover with this property \emph{canonical}. The search discards a
+five-bit profile only if some image is strictly smaller.
+
+For \(k=6,7\), let \(E_k\) consist of those \(e\in\W9\) for which every
+contiguous \(k\)-bit factor \(u\) satisfies \(c_k(u)>0\).
+By~\eqref{eq:marg} every edge of positive multiplicity belongs to \(E_k\).
+The search can therefore discard a profile if the union of the radius-one
+balls centred at \(E_k\) misses even one target. The implementation checks
+this necessary condition with bit masks.
+
+\subsection{Certificates for the last two lifts}\label{sec:trees}
+Each surviving seven-bit profile must match an entry of an array
+\(\mathcal H\) of \(9{,}944\) records. A record contains \(128\) counts and a
+proposed tree for level eight, with continuations for level nine.
+A hash table supplies an index. A successful lookup requires equality of
+all \(128\) counts. The checker processes the same array in its entirety.
+These two uses of \(\mathcal H\) link the searches on either side of level seven.
+
+At both remaining levels, begin with the integer box \([0,R]\) in
+\eqref{eq:box}. At a node with bounds \(a\le v\le b\), the checker permits
+the following actions.
+\begin{enumerate}
+\item \textbf{Exclude a box.} For the proposed row \(i\), compute
+\[
+ m_i=\sum_j\min(A_{ij}a_j,A_{ij}b_j),\qquad
+ M_i=\sum_j\max(A_{ij}a_j,A_{ij}b_j),
+\]
+where \(A=A_k\). Require \(M_i<\ell_i\) or \(m_i>U_i\).
+This test accommodates the diagonal \(-1\) at level nine.
+\item \textbf{Bisect.} For the proposed coordinate \(j\), set
+\(h=\lfloor(a_j+b_j)/2\rfloor\). Check both the part with \(v_j\le h\)
+and the part with \(v_j\ge h+1\).
+\item \textbf{Continue from a point.} Require \(a=b\) in every coordinate.
+Reconstruct the child by~\eqref{eq:cells} with \(x=L_c+a\).
+At level eight, check the proposed level-nine tree for this child.
+At level nine, require agreement of all \(512\) edge multiplicities with
+a specified row of the final table \(\mathcal T\).
+\end{enumerate}
+A recursion limit of \(32\) applies separately to each lift. Exhausting the
+limit makes the check fail. The tree producer chooses indices, splits
+and offsets, but each decision must satisfy the corresponding test.
+
+Each record is a decimal integer. The low \(512\) bits encode four bits
+per count. A nine-bit tag in the remaining data selects a row, a split
+coordinate or a point. At a split a twenty-bit field locates the right
+subtree. At a final point ten bits select a table row. These fields
+guide the checker, which verifies the resulting subproblems directly.
+
+\begin{lemma}[Tree soundness]\label{lem:tree}
+If a record passes the tree checker, every feasible extension of its
+seven-bit profile to a balanced cover of mass \(70\) belongs to
+\(\mathcal T\), with multiplicities.
+\end{lemma}
+\begin{proof}
+Follow an arbitrary extension. Proposition~\ref{prop:lift} puts its next
+vector in the initial box. At any box containing this vector, a row exclusion
+is impossible since \(m_i\le(A_kv)_i\le M_i\). At a split at least one
+checked child contains it, and at a singleton the reconstructed counts
+are forced. Induction on the remaining recursion limit thus reaches a
+point with the specified continuation. Applying the argument first at
+level eight and then at level nine gives the claimed row equality.
+\end{proof}
+
+\begin{table}[htbp]
+\caption{Sizes of the regenerated certificate trees.}\label{tab:trees}
+\centering
+\begin{tabular}{@{}crrrrrr@{}}
+\toprule
+Level & Roots & Nodes & Splits & Exclusions & Points & Depth\\
+\midrule
+8 & \(9{,}944\) & \(156{,}492\) & \(73{,}274\) & \(75{,}514\) & \(7{,}704\) & 18\\
+9 & \(7{,}704\) & \(9{,}532\) & \(914\) & \(7{,}666\) & \(952\) & 5\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Proof of the lower bound}\label{sec:proof}
+Table~\ref{tab:trees} reports the maximum number of splits along a path.
+Each level-eight point starts a level-nine tree. We use three finite
+checks, formalized in Section~\ref{sec:lean}.
+\begin{enumerate}
+\item[\textup{(i)}] Starting at every generated four-bit profile, the search of
+Section~\ref{sec:middle} succeeds in matching every retained seven-bit
+profile to a record of \(\mathcal H\).
+\item[\textup{(ii)}] All records of \(\mathcal H\) pass the tree checker.
+\item[\textup{(iii)}] Each row of \(\mathcal T\) has a separating cut. The row stores
+\(70\) nine-bit edge labels in a \(630\)-bit field and a \(256\)-bit
+vertex colouring. The check examines the endpoints of every listed edge
+and requires a nonconstant edge of each colour.
+\end{enumerate}
+
+\begin{proposition}\label{prop:sep}
+Every balanced cover of mass \(70\) admits a separating cut.
+\end{proposition}
+\begin{proof}
+Choose a canonical image of the cover. Its projected counts pass every
+slack test, so its four-bit profile is among the starting profiles.
+At each of the next three levels the interval argument
+\eqref{eq:cap} retains its actual values. The canonical comparison and
+the support tests retain this path. By (i) the seven-bit profile is
+represented in \(\mathcal H\). By (ii) and Lemma~\ref{lem:tree} the
+nine-bit multiset is a row of \(\mathcal T\). Pulling its cut from (iii)
+back through the chosen symmetry gives a cut for the original cover.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Lemma~\ref{lem:pad} and Proposition~\ref{prop:sep} exclude every positive
+length at most \(70\). The ring in Section~\ref{sec:intro} attains \(71\).
+\end{proof}
+
+\section{Enumeration of balanced covers}\label{sec:counts}
+The lower bound uses a cut for a representative of each orbit. To recover
+the entire list of balanced covers, we also check that applying either
+symmetry to every row produces a row of \(\mathcal T\), up to permutation
+of its edges. Closure and the preceding proof imply that \(\mathcal T\)
+contains every balanced cover of mass \(70\).
+
+The Lean theorem \code{Nine.full_classification} establishes this
+containment. The kernel also checks the table length and all cuts.
+An exact count additionally requires validity and distinctness of the
+stored rows. For the following numerical
+results, a separate Python program decodes each row, sorts its \(70\)
+entries, checks equality of the source and destination histograms, and
+marks each edge and its nine one-bit neighbours in the target set.
+It checks that all \(512\) targets are marked and that no sorted row
+occurs twice. This supplies the reverse inclusion and distinctness for
+the numerical enumeration.
+
+\subsection{Balanced covers of smaller mass}
+For \(m\le70\), let \(B_m\) be the number of balanced covers of mass \(m\),
+counting labelled multisets before taking symmetries. Padding by \(70-m\)
+zero loops is injective at fixed \(m\). Its image consists of precisely
+those rows with at least \(70-m\) such loops which still cover after their
+removal. Indeed, deletion preserves balance, and adding back the deleted
+loops recovers the unique original row. Rechecking coverage gives Table~\ref{tab:mass}.
+
+\begin{table}[htbp]
+\caption{Numbers of balanced covers by mass, before symmetry reduction.}\label{tab:mass}
+\centering
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+\(m\) & 62 & 63 & 64 & 65 & 66 & 67 & 68 & 69 & 70\\
+\midrule
+\(B_m\) & 0 & 0 & 12 & 24 & 48 & 112 & 236 & 472 & 952\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Any balanced cover of smaller mass could be padded to mass \(63\).
+Thus the least mass of a balanced cover is \(64\). The three minima
+\(62,64,71\) separate the unrestricted covering problem, its balanced
+version, and the single-ring problem.
+
+\subsection{Symmetries and components}
+Grouping the sorted rows under \(G\) gives \(150\) orbits of size two
+and \(163\) of size four. In total there are \(313\) orbits and
+\(2\cdot150+4\cdot163=952\) rows. As another check on the cuts, remove
+all copies of \(0^9\) and \(1^9\), ignore isolated vertices and count
+weak components of the remaining graph by a graph traversal.
+Table~\ref{tab:components} gives their distribution.
+
+\begin{table}[htbp]
+\caption{Weak components after removal of constant loops.}\label{tab:components}
+\centering
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Components & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9\\
+\midrule
+Rows & 68 & 192 & 192 & 94 & 36 & 152 & 186 & 32\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Even the \(68\) rows with the fewest components still have two components
+containing nonconstant edges. These counts and Table~\ref{tab:mass} are
+supplementary computations. The proof of Theorem~\ref{thm:main} uses
+neither these statistics nor the additional symmetry closure check.
+
+\section{Formal verification and reproducibility}\label{sec:lean}
+
+\subsection{Formal statements}
+The formalization uses Lean~4.35.0 and its standard library.
+The predicate \code{Nine.Covers} reads bits from a function on the
+natural numbers and reduces each index modulo the positive length.
+The first bit of a window is its most significant bit. The projection
+code uses lists in the opposite bit order. Reversal exchanges the two
+marginals in~\eqref{eq:marg} and preserves Hamming distance.
+The conversion to a family of projected counts is proved in
+\code{Bridge.lean}.
+
+Write \(P\) and \(Q\) in this section for the two propositions
+\begin{align*}
+ P&:\quad\code{middle listed7 inputs4}=\mathrm{true},\\
+ Q&:\quad\code{sevens.all run8}=\mathrm{true},
+\end{align*}
+where the names are those of the search and certificate procedures in
+the formalization, with namespaces omitted. These are checks (i) and (ii)
+of Section~\ref{sec:proof}. Check (iii) is the kernel computation
+\code{Nine.table_ok}. The kernel also checks the upper bound
+\code{Nine.upper}. Theorem \code{Speed.kernel_implication} in
+\code{Boundary.lean} proves
+\[
+ (P\land Q)\ \Longrightarrow\
+ \bigl(\code{Covers 71 rosin}\ \land\
+   (\forall\,n\,b,\ \code{Covers}\ n\ b\ \to\ 71\le n)\bigr).
+\]
+Its axiom report lists only \code{propext}, \code{Classical.choice}
+and \code{Quot.sound}. The parallel search groups starting profiles
+into slices of \(32\). The proof in \code{ParallelEnd.lean} assigns
+each index to a slice, including any final partial slice.
+
+\subsection{Native evaluation}
+The theorem \code{Speed.middle_passes} proves \(P\).
+The theorem \code{Speed.checkedSevens} proves \(Q\) together with the
+assertion that \(\mathcal H\) has size \(9{,}944\). Both use
+\code{native_decide}. The resulting theorem \code{Nine.least_length}
+in \code{Optimal.lean} has no enumeration hypothesis. Its axiom report
+includes the two native evaluation axioms in addition to the three
+standard axioms.
+
+The reference search \code{Nine.checkSixLifts} starts at level three
+and lifts to level nine without taking the symmetry quotient. The proof
+relates this search to containment of all feasible profiles and uses
+\code{Speed.closure_ok} to restore the symmetry images. Consequently
+\code{Nine.six_lifts_verified} and \code{Nine.full_classification}
+use a third native evaluation. The slower reference search is verified
+by equivalence, without repeating its full computation.
+
+Lean records a successful \code{native_decide} evaluation by a generated
+axiom~\cite{Lean}. This extends the trusted base to the native evaluator,
+the compilation and linking tools, the parallel runtime and the execution
+platform. Running \code{leanchecker} replays declarations with these axioms
+available. Repeating the finite computations requires a fresh build.
+
+\subsection{Reproducibility}
+The archive \code{cyclic-cover-9} contains the Lean sources, the table,
+the certificates, the toolchain specification and the stage logs.
+With Lean~4.35.0 on the search path, a full build from the repository
+root can be run with the command
+\begin{center}
+\small\verb|python -B -X utf8 -u verify.py -j 18 --control --replay|
+\end{center}
+The driver builds in a fresh directory and compiles the search routines
+from Lean-generated C. It checks the axiom reports of seven exported
+theorems. A separate negative control rejects a reachable seven-bit
+profile and checks that the search detects the omission. On the recorded
+Windows x64 run with \(18\) Lean workers, the middle search alone took
+\(2{,}750.69\) seconds.
+
+The auxiliary programs use only the Python standard library.
+In the \code{tools} directory, \code{check_starts.py} enumerates the
+count choices directly through level four, and \code{check_tables.py}
+checks the rings, cuts and statistics of Section~\ref{sec:counts}.
+To reconstruct the tree records, \path{generator/rebuild.py} expands
+\(7{,}479\) saved seven-bit profiles under the two symmetries and
+removes duplicates. It compares the resulting certificates with
+\path{src/hints8.txt}. The middle search establishes completeness of
+the candidate set. Further details appear in \path{docs/verification.md}.
+
+\section*{Disclosure of AI assistance}
+OpenAI Codex provided substantial assistance with the mathematical
+argument, search implementation, Lean formalization, computational
+checks and preparation of the manuscript.
+
+\bibliographystyle{amsplain}
+\bibliography{references}
+
+\end{document}

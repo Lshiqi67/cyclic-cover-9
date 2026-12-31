@@ -1,0 +1,45 @@
+# Temporary workspaces, Lean output and compiled plugins
+/lean71-*/
+/.lake/
+/build/
+/dist/
+/src/*.c
+*.olean
+*.olean.*
+*.ilean
+*.ir
+*.bc
+*.o
+*.obj
+*.a
+*.lib
+*.dll
+*.so
+*.dylib
+*.exe
+*.pdb
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Typesetting and local logs
+*.aux
+*.bbl
+!/paper/covering.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.synctex.gz
+*.toc
+*.log
+!/logs/*.log
+!/paper/*.pdf
+
+# Local desktop state
+.DS_Store
+Thumbs.db
+*.swp

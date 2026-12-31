@@ -1,0 +1,3 @@
+Speed.finish7 {f : Table} {c : Array Int} (tr : Trace f) (he : ∀ (i : Nat), i < 128 → c[i]?.getD 0 = f (bitlist 7 i))
+  (h : listed7 c = true) : ∃ r, r ∈ table ∧ ∀ (x : Nat), x < 512 → f (bitlist 9 x) = ↑(List.count x (edges r))
+'Speed.finish7' depends on axioms: [propext, Classical.choice, Quot.sound, checkedSevens._native.native_decide.ax_1_1]

@@ -1,0 +1,5 @@
+Control.reject_omission : listed7 omitted = true ∧ complete = true ∧ dropped = false ∧ slices = true
+'Control.reject_omission' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ reject_omission._native.native_decide.ax_1_1]

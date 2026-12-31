@@ -1,0 +1,59 @@
+Lean (version 4.35.0, x86_64-w64-windows-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+lean -j 3 -o Optimal.olean Optimal.lean
+def Nine.Covers : Nat → (Nat → Bool) → Prop :=
+fun n s => 0 < n ∧ ∀ (t : Nat), t < 512 → ∃ i, i < n ∧ ham 9 t (word n s i) ≤ 1
+theorem Speed.middle_passes : Speed.middle Speed.listed7 Speed.inputs4 = true :=
+of_decide_eq_true Speed.middle_passes._native.native_decide.ax_1_1
+theorem Speed.checkedSevens : Speed.sevens.size = 9944 ∧ Speed.sevens.all Speed.EndTree.run8 = true :=
+of_decide_eq_true Speed.checkedSevens._native.native_decide.ax_1_1
+Nine.optimal : Covers 71 rosin ∧ ∀ (n : Nat) (s : Nat → Bool), Covers n s → 71 ≤ n
+Nine.no70 : ¬∃ s, Covers 70 s
+Nine.least_length : (∃ s, Covers 71 s) ∧ ∀ (n : Nat), (∃ s, Covers n s) → 71 ≤ n
+'Nine.upper' depends on axioms: [propext, Quot.sound]
+'Nine.optimal' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Speed.checkedSevens._native.native_decide.ax_1_1,
+ Speed.middle_passes._native.native_decide.ax_1_1]
+'Nine.no70' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Speed.checkedSevens._native.native_decide.ax_1_1,
+ Speed.middle_passes._native.native_decide.ax_1_1]
+'Nine.least_length' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Speed.checkedSevens._native.native_decide.ax_1_1,
+ Speed.middle_passes._native.native_decide.ax_1_1]
+lean -j 3 -o SixLifts.olean SixLifts.lean
+theorem Nine.six_lifts_verified : checkSixLifts = true :=
+Return.restore Speed.middle_passes
+Nine.full_classification : Classification
+Nine.by_original_reduction : Covers 71 rosin ∧ ∀ (n : Nat) (s : Nat → Bool), Covers n s → 71 ≤ n
+'Nine.six_lifts_verified' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Speed.checkedSevens._native.native_decide.ax_1_1,
+ Speed.closure_ok._native.native_decide.ax_1_1,
+ Speed.middle_passes._native.native_decide.ax_1_1]
+'Nine.earlier_check_verified' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Speed.checkedSevens._native.native_decide.ax_1_1,
+ Speed.closure_ok._native.native_decide.ax_1_1,
+ Speed.middle_passes._native.native_decide.ax_1_1]
+'Nine.full_classification' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Speed.checkedSevens._native.native_decide.ax_1_1,
+ Speed.closure_ok._native.native_decide.ax_1_1,
+ Speed.middle_passes._native.native_decide.ax_1_1]
+'Nine.by_original_reduction' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Speed.checkedSevens._native.native_decide.ax_1_1,
+ Speed.closure_ok._native.native_decide.ax_1_1,
+ Speed.middle_passes._native.native_decide.ax_1_1]
+replaying Census
+replaying Optimal
+replaying SixLifts

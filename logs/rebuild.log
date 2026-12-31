@@ -1,0 +1,5 @@
+Roots 9944
+layer 8 nodes=156492 splits=73274 blocked=75514 leaves=7704 depth=18
+layer 9 nodes=9532 splits=914 blocked=7666 leaves=952 depth=5
+Distinct matched nine-bit rows 952
+All certificate integers match. SHA-256 (ASCII, LF) c6205b426badc6b77fe35317bb87c87d238f7607d0bfbe127ed03b8df9fe936e

@@ -1,0 +1,5 @@
+'Speed.middle_passes' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ middle_passes._native.native_decide.ax_1_1]
+exit=0 elapsed=2750.6882543

@@ -1,0 +1,43 @@
+\providecommand{\bysame}{\leavevmode\hbox to3em{\hrulefill}\thinspace}
+\providecommand{\MR}{\relax\ifhmode\unskip\space\fi MR }
+% \MRhref is called by the amsart/book/proc definition of \MR.
+\providecommand{\MRhref}[2]{%
+  \href{http://www.ams.org/mathscinet-getitem?mr=#1}{#2}
+}
+\providecommand{\href}[2]{#2}
+\begin{thebibliography}{1}
+
+\bibitem{CETV}
+Y.~M. Chee, T.~Etzion, H.~Ta, and V.~K. Vu, \emph{Constructions of covering
+  sequences and {2D}-sequences}, Des. Codes Cryptogr. \textbf{93} (2025),
+  5445--5471,
+  \href{https://doi.org/10.1007/s10623-025-01726-5}{doi:10.1007/s10623-025-01726-5}.
+
+\bibitem{CC}
+F.~Chung and J.~N. Cooper, \emph{{De Bruijn} cycles for covering codes}, Random
+  Structures Algorithms \textbf{25} (2004), no.~4, 421--431,
+  \href{https://doi.org/10.1002/rsa.20033}{doi:10.1002/rsa.20033}.
+
+\bibitem{Lean}
+{Lean developers}, \emph{{Lean 4}}, Version 4.35.0,
+  \href{https://github.com/leanprover/lean4/blob/v4.35.0/src/Lean/Meta/Native.lean}{Native
+  evaluation source}.
+
+\bibitem{OB}
+P.~R.~J. {\"O}sterg{\aa}rd and U.~Blass, \emph{On the size of optimal binary
+  codes of length 9 and covering radius 1}, IEEE Trans. Inform. Theory
+  \textbf{47} (2001), no.~6, 2556--2557,
+  \href{https://doi.org/10.1109/18.945268}{doi:10.1109/18.945268}.
+
+\bibitem{Raval}
+R.~R. Raval, \emph{A fixed-backbone exclusion for length-70 binary $(9,1)$
+  covering sequences}, Version 0.3.1, Zenodo, 2026,
+  \href{https://doi.org/10.5281/zenodo.22647756}{doi:10.5281/zenodo.22647756}.
+
+\bibitem{Rosin}
+C.~D. Rosin, \emph{Using reasoning models to generate search heuristics that
+  solve open instances of combinatorial design problems}, 2025,
+  \href{https://arxiv.org/abs/2505.23881v1}{{arXiv}:2505.23881v1}, Fig.~5,
+  p.~19.
+
+\end{thebibliography}

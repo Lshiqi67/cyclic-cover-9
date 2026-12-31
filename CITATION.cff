@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying preprint. When discussing the computation, also identify the revision used."
+type: software
+title: "Lean verification of the minimum length of a binary cyclic (9,1)-covering sequence"
+authors:
+  - family-names: Liu
+    given-names: Shiqi
+    affiliation: Dalian University of Technology
+license: MIT
+keywords:
+  - covering sequences
+  - covering codes
+  - de Bruijn graphs
+  - formal verification
+  - Lean 4
+preferred-citation:
+  type: unpublished
+  title: "The minimum length of a binary cyclic (9,1)-covering sequence"
+  authors:
+    - family-names: Liu
+      given-names: Shiqi
+      affiliation: Dalian University of Technology
+  year: 2026
+  notes: "Preprint dated 31 December 2026. Accompanied by the cyclic-cover-9 Lean artifact."
